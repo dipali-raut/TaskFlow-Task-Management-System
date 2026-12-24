@@ -1,0 +1,656 @@
+
+/* =====================================
+   TASKFLOW - GLOBAL DESIGN
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #f1f5f9;
+    color: #1e293b;
+    display: block;
+}
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --navy: #172554;
+    --background: #f1f5f9;
+    --white: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+}
+
+/* =====================================
+   LOGIN PAGE
+===================================== */
+
+body:has(.login-container) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.login-container {
+    width: 900px;
+    max-width: 100%;
+    min-height: 540px;
+    display: flex;
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.12);
+}
+
+.login-left {
+    width: 50%;
+    background: linear-gradient(135deg, #1e40af, #2563eb, #3b82f6);
+    color: white;
+    padding: 65px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-left h1 {
+    font-size: 36px;
+    margin-bottom: 65px;
+    font-weight: 700;
+}
+
+.login-left h2 {
+    font-size: 30px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+.login-left p {
+    line-height: 1.8;
+    color: #dbeafe;
+    font-size: 15px;
+}
+
+.login-right {
+    width: 50%;
+    padding: 55px 45px;
+    display: flex;
+    align-items: center;
+}
+
+.login-right form {
+    width: 100%;
+}
+
+.login-right form h2 {
+    color: var(--text);
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   FORMS AND INPUTS
+===================================== */
+
+form {
+    width: 100%;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button {
+    width: auto;
+    padding: 11px 18px;
+    margin-top: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.login-right form button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    font-size: 16px;
+}
+
+#message {
+    margin-top: 15px;
+    text-align: center;
+    color: var(--danger);
+}
+
+/* =====================================
+   MAIN DASHBOARD LAYOUT
+===================================== */
+
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    background: var(--background);
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: var(--navy);
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    font-size: 25px;
+    margin-bottom: 45px;
+    padding-left: 10px;
+    letter-spacing: 0.5px;
+    color: white;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.sidebar nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 14px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #2563eb;
+    color: white;
+}
+
+.sidebar button {
+    width: 100%;
+    margin-top: auto;
+    padding: 13px;
+    background: #dc2626;
+    color: white;
+    border-radius: 8px;
+}
+
+.sidebar button:hover {
+    background: #b91c1c;
+}
+
+/* Main content */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 38px;
+}
+
+.main-content h1 {
+    color: #0f172a;
+    font-size: 28px;
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.main-content > p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   DASHBOARD STATISTICS
+===================================== */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.stat-card p {
+    color: #0f172a;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+/* =====================================
+   CONTENT CARDS AND TABLES
+===================================== */
+
+.projects-section {
+    background: white;
+    margin-top: 25px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    overflow-x: auto;
+}
+
+.projects-section table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.projects-section th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.projects-section th,
+.projects-section td {
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.projects-section td {
+    color: #334155;
+}
+
+.projects-section tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* =====================================
+   PROJECT, TASK AND TEAM HEADERS
+===================================== */
+
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.project-header h2 {
+    font-size: 20px;
+    color: #0f172a;
+}
+
+.add-project-btn {
+    background: var(--primary);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.add-project-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* =====================================
+   ADD / EDIT FORMS
+===================================== */
+
+.project-form {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.project-form h2 {
+    color: #0f172a;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.project-form label {
+    margin-top: 17px;
+    margin-bottom: 7px;
+}
+
+.project-form input,
+.project-form textarea,
+.project-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.project-form button {
+    margin-top: 20px;
+    margin-right: 8px;
+}
+
+.project-form button[type="button"] {
+    background: #64748b;
+}
+
+.project-form button[type="button"]:hover {
+    background: #475569;
+}
+
+/* =====================================
+   SEARCH, FILTER AND SORT CONTROLS
+===================================== */
+
+.projects-section input,
+.projects-section select {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    background: white;
+}
+
+.projects-section > div input,
+.projects-section > div select {
+    min-width: 130px;
+}
+
+/* =====================================
+   STATUS BADGES
+===================================== */
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+#pagination {
+    padding: 15px 0;
+    color: #475569;
+    font-size: 13px;
+}
+
+#pagination button {
+    margin-top: 0;
+    padding: 10px 16px;
+}
+
+/* =====================================
+   LOGIN RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 700px) {
+
+    body:has(.login-container) {
+        padding: 15px;
+    }
+
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left,
+    .login-right {
+        width: 100%;
+    }
+
+    .login-left {
+        padding: 35px 30px;
+    }
+
+    .login-left h1 {
+        font-size: 29px;
+        margin-bottom: 25px;
+    }
+
+    .login-left h2 {
+        font-size: 24px;
+    }
+
+    .login-right {
+        padding: 35px 30px;
+    }
+
+}
+
+/* =====================================
+   DASHBOARD RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1100px) {
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 20px;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 18px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .sidebar nav a {
+        padding: 10px 12px;
+    }
+
+    .sidebar button {
+        margin-top: 18px;
+        width: auto;
+    }
+
+    .main-content {
+        padding: 22px;
+    }
+
+    .projects-section {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 520px) {
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content h1 {
+        font-size: 23px;
+    }
+
+    .project-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .project-header button {
+        width: 100%;
+    }
+
+    .projects-section {
+        padding: 15px;
+    }
+
+    #pagination {
+        gap: 8px;
+    }
+
+}
+
+
+/* Dashboard Progress Bars */
+
+.progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e8edf5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    transition: width 0.6s ease;
+}
+
+.open-fill {
+    background: #f59e0b;
+}
+
+.working-fill {
+    background: #3b82f6;
+}
+
+.completed-fill {
+    background: #10b981;
+}
+
+#currentDate {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+#userInfo {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.stat-card span {
+    color: #64748b;
+    font-size: 13px;
+}

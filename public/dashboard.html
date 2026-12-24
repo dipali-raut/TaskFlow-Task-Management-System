@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>TaskFlow - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>TaskFlow</h2>
+
+        <nav>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="projects.html">Projects</a>
+            <a href="tasks.html">Tasks</a>
+            <a href="team.html">Team</a>
+        </nav>
+
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Welcome Header -->
+        <header style="margin-bottom: 30px;">
+            <h1>Dashboard</h1>
+            <p id="welcomeMessage">Welcome to TaskFlow!</p>
+            <p id="userInfo"></p>
+            <p id="currentDate"></p>
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Projects</h3>
+                <p id="totalProjects">0</p>
+                <span>All projects</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>Open Tasks</h3>
+                <p id="openTasks">0</p>
+                <span>Tasks waiting to start</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <p id="inProgressTasks">0</p>
+                <span>Currently working</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <p id="completedTasks">0</p>
+                <span>Finished tasks</span>
+            </div>
+
+        </section>
+
+        <!-- Task Progress -->
+        <section class="projects-section" style="margin-top: 30px;">
+
+            <h2>Task Progress Overview</h2>
+
+            <div style="margin: 20px 0;">
+                <p>Open Tasks</p>
+                <div class="progress-track">
+                    <div id="openProgress" class="progress-fill open-fill"></div>
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <p>In Progress Tasks</p>
+                <div class="progress-track">
+                    <div id="workingProgress" class="progress-fill working-fill"></div>
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <p>Completed Tasks</p>
+                <div class="progress-track">
+                    <div id="completedProgress" class="progress-fill completed-fill"></div>
+                </div>
+            </div>
+
+            <p id="progressSummary">Loading task progress...</p>
+
+        </section>
+
+        <!-- Recent Projects -->
+        <section class="projects-section" style="margin-top: 30px;">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2>Recent Projects</h2>
+                <button onclick="window.location.href='projects.html'">
+                    + Manage Projects
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Manager</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentProjects">
+                    <tr>
+                        <td colspan="3">Loading projects...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+
+    // Check login
+    const email = sessionStorage.getItem("userEmail");
+    const role = sessionStorage.getItem("userRole");
+
+    if (!email) {
+        window.location.href = "index.html";
+    }
+
+    // Welcome information
+    document.getElementById("welcomeMessage").textContent =
+        "Welcome back, " + email.split("@")[0] + "!";
+
+    document.getElementById("userInfo").textContent =
+        "Logged in as: " + email + " | Role: " + role;
+
+    document.getElementById("currentDate").textContent =
+        new Date().toLocaleDateString("en-IN", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+    // Logout
+    function logout() {
+        sessionStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    // Dashboard statistics
+    async function loadDashboardStats() {
+
+        try {
+
+            const response = await fetch("/api/dashboard-stats");
+
+            if (!response.ok) {
+                throw new Error("Unable to load statistics");
+            }
+
+            const stats = await response.json();
+
+            document.getElementById("totalProjects").textContent =
+                stats.totalProjects;
+
+            document.getElementById("openTasks").textContent =
+                stats.openTasks;
+
+            document.getElementById("inProgressTasks").textContent =
+                stats.inProgressTasks;
+
+            document.getElementById("completedTasks").textContent =
+                stats.completedTasks;
+
+            // Calculate task progress
+            const totalTasks =
+                stats.openTasks +
+                stats.inProgressTasks +
+                stats.completedTasks;
+
+            function getPercentage(value) {
+                return totalTasks === 0
+                    ? 0
+                    : (value / totalTasks) * 100;
+            }
+
+            document.getElementById("openProgress").style.width =
+                getPercentage(stats.openTasks) + "%";
+
+            document.getElementById("workingProgress").style.width =
+                getPercentage(stats.inProgressTasks) + "%";
+
+            document.getElementById("completedProgress").style.width =
+                getPercentage(stats.completedTasks) + "%";
+
+            document.getElementById("progressSummary").textContent =
+                "Total tasks: " + totalTasks +
+                " | Completion rate: " +
+                Math.round(getPercentage(stats.completedTasks)) + "%";
+
+        } catch (error) {
+
+            console.error("Dashboard statistics error:", error);
+
+            document.getElementById("progressSummary").textContent =
+                "Unable to load task progress.";
+
+        }
+    }
+
+    // Recent projects
+    async function loadRecentProjects() {
+
+        try {
+
+            
+const response = await fetch("/api/projects", {
+    headers: {
+        "Authorization": "Bearer " + sessionStorage.getItem("authToken")
+    }
+});
+            if (!response.ok) {
+                throw new Error("Unable to load projects");
+            }
+
+            const projects = await response.json();
+
+            const projectList =
+                document.getElementById("recentProjects");
+
+            projectList.innerHTML = "";
+
+            projects.slice(0, 5).forEach(project => {
+
+                const row = document.createElement("tr");
+
+                [project.name, project.manager, project.status]
+                    .forEach(value => {
+
+                        const cell = document.createElement("td");
+
+                        cell.textContent = value || "-";
+
+                        row.appendChild(cell);
+
+                    });
+
+                projectList.appendChild(row);
+
+            });
+
+            if (projects.length === 0) {
+
+                projectList.innerHTML =
+                    '<tr><td colspan="3">No projects available. Create your first project!</td></tr>';
+
+            }
+
+        } catch (error) {
+
+            console.error("Recent projects error:", error);
+
+            document.getElementById("recentProjects").innerHTML =
+                '<tr><td colspan="3">Unable to load projects.</td></tr>';
+
+        }
+    }
+
+    // Load dashboard
+    loadDashboardStats();
+    loadRecentProjects();
+
+</script>
+
+</body>
+</html>

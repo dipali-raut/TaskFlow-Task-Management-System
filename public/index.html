@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-container">
+
+    <div class="login-left">
+        <h1>TaskFlow</h1>
+        <h2>Manage your work.<br>Achieve more.</h2>
+        <p>Organize projects, assign tasks and collaborate with your team in one place.</p>
+    </div>
+
+    <div class="login-right">
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <h2>Welcome Back!</h2>
+            <p class="subtitle">Login to your account</p>
+
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit">Login</button>
+
+            <p id="loginMessage"></p>
+
+            <p class="subtitle">
+                Don't have an account?
+                <a href="#" id="showRegister">Register here</a>
+            </p>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="registerForm" style="display:none;">
+            <h2>Create Account</h2>
+            <p class="subtitle">Register for TaskFlow</p>
+
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="regEmail" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required>
+
+            <label>Select Role</label>
+            <select id="regRole" required>
+                <option value="Team Member">Team Member</option>
+                <option value="Manager">Manager</option>
+                <option value="Admin">Admin</option>
+            </select>
+
+            <button type="submit">Register</button>
+
+            <p id="registerMessage"></p>
+
+            <p class="subtitle">
+                Already have an account?
+                <a href="#" id="showLogin">Login here</a>
+            </p>
+        </form>
+
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

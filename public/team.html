@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>TaskFlow - Team</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <h2>TaskFlow</h2>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="projects.html">Projects</a>
+            <a href="tasks.html">Tasks</a>
+            <a href="team.html" class="active">Team</a>
+        </nav>
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <h1>Team Management</h1>
+        <p>View and manage your team members.</p>
+
+        <section class="projects-section">
+            <div class="project-header">
+                <h2>Team Members</h2>
+                <button class="add-project-btn" onclick="showForm()">
+                    + Add Member
+                </button>
+            </div>
+
+            <form id="memberForm" class="project-form" style="display:none;">
+                <h2 id="formTitle">Add New Member</h2>
+
+                <label>Full Name</label>
+                <input type="text" id="memberName"
+                       placeholder="Enter full name" required>
+
+                <label>Email Address</label>
+                <input type="email" id="memberEmail"
+                       placeholder="Enter email" required>
+
+                <label>Role</label>
+                <select id="memberRole">
+                    <option value="Manager">Manager</option>
+                    <option value="Team Member">Team Member</option>
+                </select>
+
+                <button type="submit" id="saveButton">Save Member</button>
+                <button type="button" onclick="hideForm()">Cancel</button>
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="memberList"></tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<script>
+
+const email = sessionStorage.getItem("userEmail");
+
+if (!email) {
+    window.location.href = "index.html";
+}
+
+let editingMemberId = null;
+
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "index.html";
+}
+
+function showForm() {
+    editingMemberId = null;
+    document.getElementById("memberForm").reset();
+    document.getElementById("formTitle").textContent = "Add New Member";
+    document.getElementById("saveButton").textContent = "Save Member";
+    document.getElementById("memberForm").style.display = "block";
+}
+
+function hideForm() {
+    document.getElementById("memberForm").style.display = "none";
+    editingMemberId = null;
+}
+
+// Display team members
+async function loadMembers() {
+    try {
+        const response = await fetch("/api/team");
+
+        if (!response.ok) {
+            throw new Error("Could not load team members");
+        }
+
+        const members = await response.json();
+        const memberList = document.getElementById("memberList");
+
+        memberList.innerHTML = "";
+
+        members.forEach(member => {
+            const row = document.createElement("tr");
+
+            [member.name, member.email, member.role].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value || "";
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editMember(member);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.style.marginLeft = "8px";
+            deleteButton.onclick = () => deleteMember(member.id);
+
+            actionCell.appendChild(editButton);
+            actionCell.appendChild(deleteButton);
+
+            row.appendChild(actionCell);
+            memberList.appendChild(row);
+        });
+
+    } catch (error) {
+        alert("Unable to load team members. Please check the server.");
+        console.error(error);
+    }
+}
+
+// Edit team member
+function editMember(member) {
+    editingMemberId = member.id;
+
+    document.getElementById("memberName").value = member.name;
+    document.getElementById("memberEmail").value = member.email;
+    document.getElementById("memberRole").value = member.role;
+
+    document.getElementById("formTitle").textContent = "Edit Team Member";
+    document.getElementById("saveButton").textContent = "Update Member";
+    document.getElementById("memberForm").style.display = "block";
+}
+
+// Add or update team member
+document.getElementById("memberForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const member = {
+        name: document.getElementById("memberName").value.trim(),
+        email: document.getElementById("memberEmail").value.trim(),
+        role: document.getElementById("memberRole").value
+    };
+
+    try {
+        const isEditing = editingMemberId !== null;
+
+        const url = isEditing
+            ? `/api/team/${editingMemberId}`
+            : "/api/team";
+
+        const response = await fetch(url, {
+            method: isEditing ? "PUT" : "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(member)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Unable to save member.");
+            return;
+        }
+
+        alert(result.message || "Team member saved successfully!");
+
+        this.reset();
+        hideForm();
+        loadMembers();
+
+    } catch (error) {
+        alert("Server connection failed.");
+        console.error(error);
+    }
+});
+
+// Delete team member
+async function deleteMember(id) {
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this team member?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        const response = await fetch(`/api/team/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Unable to delete member.");
+            return;
+        }
+
+        alert(result.message || "Team member deleted successfully!");
+        loadMembers();
+
+    } catch (error) {
+        alert("Server connection failed.");
+        console.error(error);
+    }
+}
+
+// Load members when page opens
+loadMembers();
+
+</script>
+
+</body>
+</html>

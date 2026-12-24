@@ -1,0 +1,268 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="auth.js"></script>
+    <title>TaskFlow - Projects</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <h2>TaskFlow</h2>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="projects.html" class="active">Projects</a>
+            <a href="tasks.html">Tasks</a>
+            <a href="team.html">Team</a>
+        </nav>
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <h1>Project Management</h1>
+        <p>Manage and organize your team projects.</p>
+
+        <section class="projects-section">
+
+            <div class="project-header">
+                <h2>All Projects</h2>
+                <button class="add-project-btn" onclick="showForm()">
+                    + Add New Project
+                </button>
+            </div>
+
+            <form id="projectForm" class="project-form" style="display:none;">
+
+                <h2 id="formTitle">Create New Project</h2>
+
+                <label>Project Name</label>
+                <input type="text" id="projectName"
+                       placeholder="Enter project name" required>
+
+                <label>Description</label>
+                <textarea id="projectDescription"
+                          placeholder="Enter project description" required></textarea>
+
+                <label>Project Manager</label>
+                <input type="text" id="projectManager"
+                       placeholder="Enter manager name" required>
+
+                <label>Deadline</label>
+                <input type="date" id="projectDeadline" required>
+
+                <label>Status</label>
+                <select id="projectStatus">
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <button type="submit" id="saveButton">Save Project</button>
+                <button type="button" onclick="hideForm()">Cancel</button>
+
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Manager</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="projectList"></tbody>
+            </table>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+const email = sessionStorage.getItem("userEmail");
+
+if (!email) {
+    window.location.href = "index.html";
+}
+
+let editingProjectId = null;
+
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "index.html";
+}
+
+function showForm() {
+    editingProjectId = null;
+
+    document.getElementById("projectForm").reset();
+    document.getElementById("formTitle").textContent = "Create New Project";
+    document.getElementById("saveButton").textContent = "Save Project";
+    document.getElementById("projectForm").style.display = "block";
+}
+
+function hideForm() {
+    document.getElementById("projectForm").style.display = "none";
+    editingProjectId = null;
+}
+
+// Load projects from database
+async function loadProjects() {
+    try {
+        const response = await fetch("/api/projects", {
+    headers: {
+        "Authorization": "Bearer " + sessionStorage.getItem("authToken")
+    }
+});
+
+        if (!response.ok) {
+            throw new Error("Could not load projects");
+        }
+
+        const projects = await response.json();
+        const projectList = document.getElementById("projectList");
+
+        projectList.innerHTML = "";
+
+        projects.forEach(project => {
+            const row = document.createElement("tr");
+
+            [project.name, project.manager,
+             project.deadline, project.status].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value || "";
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editProject(project);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.style.marginLeft = "8px";
+            deleteButton.onclick = () => deleteProject(project.id);
+
+            actionCell.appendChild(editButton);
+            actionCell.appendChild(deleteButton);
+
+            row.appendChild(actionCell);
+            projectList.appendChild(row);
+        });
+
+    } catch (error) {
+        alert("Unable to load projects. Please check the server.");
+        console.error(error);
+    }
+}
+
+// Fill form with existing project details
+function editProject(project) {
+    editingProjectId = project.id;
+
+    document.getElementById("projectName").value = project.name;
+    document.getElementById("projectDescription").value =
+        project.description || "";
+    document.getElementById("projectManager").value = project.manager;
+    document.getElementById("projectDeadline").value = project.deadline;
+    document.getElementById("projectStatus").value = project.status;
+
+    document.getElementById("formTitle").textContent = "Edit Project";
+    document.getElementById("saveButton").textContent = "Update Project";
+    document.getElementById("projectForm").style.display = "block";
+}
+
+// Add or update project
+document.getElementById("projectForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const project = {
+        name: document.getElementById("projectName").value.trim(),
+        description: document.getElementById("projectDescription").value.trim(),
+        manager: document.getElementById("projectManager").value.trim(),
+        deadline: document.getElementById("projectDeadline").value,
+        status: document.getElementById("projectStatus").value
+    };
+
+    try {
+        const isEditing = editingProjectId !== null;
+
+        const url = isEditing
+            ? `/api/projects/${editingProjectId}`
+            : "/api/projects";
+
+        const response = await fetch(url, {
+            method: isEditing ? "PUT" : "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(project)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Unable to save project.");
+            return;
+        }
+
+        alert(result.message || "Project saved successfully!");
+
+        this.reset();
+        hideForm();
+        loadProjects();
+
+    } catch (error) {
+        alert("Server connection failed.");
+        console.error(error);
+    }
+});
+
+// Delete project
+async function deleteProject(id) {
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this project?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/projects/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Unable to delete project.");
+            return;
+        }
+
+        alert(result.message);
+        loadProjects();
+
+    } catch (error) {
+        alert("Server connection failed.");
+        console.error(error);
+    }
+}
+
+// Load projects when page opens
+loadProjects();
+</script>
+
+</body>
+</html>
